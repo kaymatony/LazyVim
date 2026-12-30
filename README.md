@@ -34,8 +34,21 @@ Before cloning this configuration, ensure the base environment has the core bina
 - **Runtimes:** `python3` (+ `venv`), `node` + `npm`
 - **Git & Security Helpers:** `lazygit`, `xxd` *(required for `hex.nvim`)*, `jq` *(optional, pretty-prints JSON in `:SecJwtDecode`)*
 
-### 0.3 Font
-- Any **Nerd Font** configured in your terminal emulator (e.g., *JetBrainsMono Nerd Font* or *CaskaydiaMono Nerd Font*) so file icons, git signs, and `which-key` glyphs render cleanly.
+### 0.3 Font & Terminal (WezTerm on Windows + WSL2)
+- Install a **Nerd Font** (e.g., *JetBrainsMono Nerd Font Mono*) in your terminal emulator so icons, git signs, and `which-key` glyphs render crisply.
+- On **Windows + WSL2**, **WezTerm** (`winget install wez.wezterm`) is recommended for GPU rendering and Kitty Graphics Protocol support. Minimal `~/.wezterm.lua`:
+
+```lua
+local wezterm = require("wezterm")
+local config = wezterm.config_builder()
+config.default_domain = "WSL:Ubuntu"
+config.font = wezterm.font("JetBrainsMono Nerd Font Mono")
+config.font_size = 11.5
+config.enable_kitty_graphics = true
+config.colors = { background = "#181616" }
+config.hide_tab_bar_if_only_one_tab = true
+return config
+```
 
 ### 0.4 Git & Installation
 Manage the Neovim config directory directly as a Git repository:
@@ -93,10 +106,11 @@ Configured in [`lua/config/options.lua`](lua/config/options.lua):
 - **Zero-lag UX:** `vim.g.snacks_animate = false` disables smooth-scroll and UI animations so cursor jumps feel instantaneous.
 - **Line guides:** Relative line numbers (`relativenumber = true`), persistent `signcolumn = "yes"`, `colorcolumn = "100"`, `scrolloff = 8`, and subtle whitespace markers (`listchars`) so tabs vs. spaces are obvious in Makefiles, Python, and protocol configs.
 
-### 1.4 Search, Files & Persistent Undo
+### 1.4 Search, Files, Clipboard & Persistent Undo
 - Smart case-insensitive search (`ignorecase + smartcase`) with live `:substitute` split preview (`inccommand = "split"`).
 - Persistent undo (`undofile = true`, `undolevels = 10000`) with swap/backup clutter disabled—paired with `undotree` for branching history.
-- System clipboard integration (`clipboard = "unnamedplus"`).
+- **Native WSL2 ↔ Windows Clipboard Bridge:** Automatically detects `vim.fn.has("wsl") == 1` and wires Neovim's `+` / `*` registers to Windows `clip.exe` and PowerShell `Get-Clipboard` with zero external tools required.
+- Unused legacy remote plugin providers (`perl`, `ruby`, `node`, `python3`) and `luarocks` (`rocks.enabled = false` in `lazy.lua`) are disabled to keep `:checkhealth` clean and startup fast.
 
 ### 1.5 Splits & Filetype Autocmds
 Configured in [`lua/config/autocmds.lua`](lua/config/autocmds.lua):
@@ -108,6 +122,7 @@ Configured in [`lua/config/autocmds.lua`](lua/config/autocmds.lua):
 ### 1.6 Core Keymaps
 Configured in [`lua/config/keymaps.lua`](lua/config/keymaps.lua):
 - Keeps `<C-d>` / `<C-u>` and `n` / `N` centered vertically (`zz`).
+- Familiar clipboard ergonomics: **`Ctrl+A`** selects the entire buffer (`ggVG`), **`Ctrl+C`** in Visual mode copies straight to the system/Windows clipboard (`"+y`), and **`<leader>ya`** copies the entire file in one chord (`:%y+`).
 - Preserves yank register when pasting over visual selection (`<leader>p`).
 - Quickfix navigation (`]q` / `[q`) for stepping through compiler warnings or grep/audit hits.
 - Zero collisions with LazyVim defaults (`<C-h/j/k/l>` stay window navigation, `<leader>u*` stays UI toggles).
@@ -127,11 +142,13 @@ Defined in [`lua/plugins/ui.lua`](lua/plugins/ui.lua).
   - `bigfile` enabled automatically so opening large logs, memory dumps, or wordlists does not freeze Treesitter/LSP.
   - `quickfile`, `statuscolumn`, and `words` reference highlighting enabled out of the box.
 
-### 2.3 Which-Key Namespaces
-- Uses LazyVim's modern `helix` preset and registers three explicit custom prefixes so every added feature is discoverable via `<Space>`:
+### 2.3 Which-Key & Blink Cmdline Ergonomics
+- **`which-key.nvim` (`helix` preset):** Registers three explicit custom prefixes so every added feature is discoverable via `<Space>`:
   - `<leader>S` → **`security`**
   - `<leader>R` → **`rest / http`**
   - `<leader>h` → **`harpoon`**
+- **`blink.cmp` Cmdline Navigation:** Configured so **`↓`/`↑`** or **`Tab`/`Shift+Tab`** scrolls through `:` command completions, and **`Enter`** accepts and executes the highlighted command (`accept_and_enter`), while `preselect = false` guarantees typing `:q` + `Enter` still runs `:q` immediately.
+- **`render-markdown.nvim`:** Disables the unused LaTeX math renderer (`latex.enabled = false`) for clean Markdown previews without requiring `pdflatex`.
 
 ---
 
@@ -270,6 +287,8 @@ Implemented in pure Neovim Lua in [`lua/security/commands.lua`](lua/security/com
 
 | Group | Keymaps | Purpose |
 | --- | --- | --- |
+| **Editing & Clipboard** | `Ctrl+A`, `Ctrl+C` (Visual), `<leader>ya`, `<leader>p` | Select all, copy to Windows/system clipboard, copy whole file, safe paste |
+| **Cmdline Completion** | `↓`/`↑` or `Tab`/`Shift+Tab`, then `Enter` | Scroll `:` command suggestions and execute immediately |
 | **Files & Search** | `<leader><space>`, `<leader>sg`, `<leader>e`, `-` | Find files, live grep, sidebar explorer, Oil buffer |
 | **Harpoon** | `<leader>ha`, `<leader>hm`, `<leader>h1`–`4` | Pin and jump across active files |
 | **LSP & Diagnostics** | `gd`, `gr`, `K`, `<leader>ca`, `<leader>cr`, `<leader>xx` | Definitions, refs, hover, actions, rename, Trouble |
