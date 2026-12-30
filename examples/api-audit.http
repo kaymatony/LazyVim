@@ -1,0 +1,18 @@
+### Local API / Web Security Audit Sample (open in Neovim and press <leader>Rs)
+@baseUrl = http://127.0.0.1:5000
+@tokenUserA = replace-with-user-a-jwt
+@tokenUserB = replace-with-user-b-jwt
+
+### 1. Health check
+GET {{baseUrl}}/health
+Accept: application/json
+
+### 2. Fetch own resource as User A (Baseline)
+GET {{baseUrl}}/api/v1/items/101
+Authorization: Bearer {{tokenUserA}}
+Accept: application/json
+
+### 3. BOLA / IDOR check: try accessing User A's resource with User B's token
+GET {{baseUrl}}/api/v1/items/101
+Authorization: Bearer {{tokenUserB}}
+Accept: application/json
