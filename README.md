@@ -80,6 +80,10 @@ The configuration is split cleanly by responsibility so you can read, audit, or 
 ├── init.lua                        # Entry point -> require("config.lazy")
 ├── lazyvim.json                    # LazyVim metadata (extras declared explicitly in lazy.lua)
 ├── .stylua.toml                    # Lua formatting rules (2-space indent, 120 cols)
+├── .github/workflows/
+│   └── antigravity-docs-sync.yml   # Antigravity bot workflow: opens a branch + PR when Lua configs change
+├── scripts/
+│   └── antigravity_readme_bot.py   # Zero-dependency Antigravity bot script to sync README.md safely
 ├── examples/
 │   └── api-audit.http              # Sample .http file for Web Security / IDOR testing
 └── lua/
@@ -223,6 +227,13 @@ Defined in [`lua/plugins/security_flows.lua`](lua/plugins/security_flows.lua) al
 
 ### 6.2 LazyGit & Gitsigns
 - `<leader>gg` opens LazyGit inside Snacks terminal; inline hunk indicators and blame stay active via LazyVim's built-in `gitsigns.nvim`.
+
+### 6.3 Automated Antigravity Docs-Sync Bot (Branch & PR Workflow)
+Defined in [`.github/workflows/antigravity-docs-sync.yml`](.github/workflows/antigravity-docs-sync.yml) and [`scripts/antigravity_readme_bot.py`](scripts/antigravity_readme_bot.py):
+- Triggered automatically whenever `init.lua` or `lua/**/*.lua` changes on `main` (or manually via **Actions → Antigravity README Sync Bot → Run workflow**).
+- Inspects `lua/**/*.lua` against `README.md` to detect newly added plugins, keymaps, or `:Sec*` commands.
+- **Never pushes directly to `main`:** if changes are needed, **Antigravity Bot** creates a new branch (`bot/antigravity-readme-sync-<run_id>`), commits the update, and opens a **Pull Request** into `main` for human review and merge.
+- **Setup:** Add `ANTIGRAVITY_API_KEY` in GitHub → **Settings → Secrets and variables → Actions → New repository secret**, and enable **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**.
 
 ---
 
