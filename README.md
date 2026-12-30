@@ -239,13 +239,20 @@ Defined in [`lua/plugins/security_flows.lua`](lua/plugins/security_flows.lua) an
 ### 7.3 Zero-Dependency Native `:Sec*` Commands
 Implemented in pure Neovim Lua in [`lua/security/commands.lua`](lua/security/commands.lua):
 
-| Command | Keymap | Mode | What It Does |
+| Command | Keymap | Mode | Domain & Purpose |
 | --- | --- | --- | --- |
-| `:SecHash` | `<leader>Sh` | Normal | Computes **SHA-256** and **MD5** hashes of the current file (DFIR integrity / sample triage). |
-| `:SecJwtDecode` | `<leader>Sj` | Normal / Visual | Decodes a JWT (`header.payload.signature`) under cursor or selection into a read-only JSON scratch split (`q` to close). |
-| `:SecBase64Encode` | `<leader>Se` | Normal / Visual | Encodes current line or visual range to Base64 in-place. |
-| `:SecBase64Decode` | `<leader>Sd` | Normal / Visual | Decodes Base64 or Base64URL in-place. |
-| `:SecBuildAsan` | `<leader>Sa` | Normal | Saves and compiles current `.c`/`.cpp` file with `-Wall -Wextra -g -O0 -fsanitize=address,undefined` into `<name>_asan`. |
+| `:SecHash` | `<leader>Sh` | Normal | **DFIR:** Computes **SHA-256** and **MD5** hashes of the current file. |
+| `:SecEntropy` | `<leader>Sn` | Normal | **RE / Forensics:** Computes **Shannon entropy** (0–8 bits/byte) in pure Lua to flag packed/encrypted payloads. |
+| `:SecBinInfo` | `<leader>Si` | Normal | **RE:** Runs instant binary triage (`file`, `readelf -h`, `checksec`) into a scratch split. |
+| `:SecStrings` | `<leader>Ss` | Normal | **RE / Misc:** Extracts printable ASCII strings (`>= 6` chars) into a searchable scratch split. |
+| `:SecAuditSinks` | `<leader>Sg` | Normal | **CVE / AppSec:** Scans workspace with `rg` for dangerous sinks (`eval`, `exec`, `shell=True`, `pickle.loads`, `strcpy`, `memcpy`, etc.) into Quickfix (`]q`/`[q`). |
+| `:SecJwtDecode` | `<leader>Sj` | Normal / Visual | **Web Security:** Decodes a JWT (`header.payload.signature`) into a read-only JSON scratch split (`q` to close). |
+| `:SecBase64Encode` / `:SecBase64Decode` | `<leader>Se` / `<leader>Sd` | Normal / Visual | **Web / Misc:** Encodes/decodes Base64 & Base64URL in-place. |
+| `:SecUrlEncode` / `:SecUrlDecode` | `<leader>Su` / `<leader>SU` | Normal / Visual | **Web Security:** URL-encodes/decodes payloads or log strings in-place. |
+| `:SecBuildAsan` | `<leader>Sa` | Normal | **Systems / RE:** Compiles current `.c`/`.cpp` with `-Wall -Wextra -g -O0 -fsanitize=address,undefined`. |
+
+### 7.4 Inline Security Audit Tags (`todo-comments.nvim`)
+Extends LazyVim's built-in `todo-comments.nvim` with dedicated audit markers: **`VULN:`** (`CVE`, `EXPLOIT`), **`AUDIT:`** (`CHECK`, `REVIEW`), **`SINK:`**, and **`POC:`**. Mark suspicious lines while auditing a codebase and list all findings across the repo with `<leader>st`.
 
 ---
 
@@ -271,9 +278,9 @@ Implemented in pure Neovim Lua in [`lua/security/commands.lua`](lua/security/com
 2. Press `<leader>Sh` (`:SecHash`) to log SHA-256 and MD5 hashes.
 3. Visually select encoded payloads in logs or scripts and press `<leader>Sd` to decode Base64/Base64URL inline.
 
-### Case 5 — Open-Source CVE Patch Review
+### Case 5 — Open-Source CVE Patch Review & Sink Auditing
 1. Open a target repo and press `<leader>gH` on a security-critical file to inspect historical security commits side-by-side.
-2. Run `<leader>sg` (live grep) to find similar sinks (`subprocess`, `eval`, `os.path.join`, `memcpy`) and pin candidate files with `<leader>ha`.
+2. Press `<leader>Sg` (`:SecAuditSinks`) to scan the entire workspace for dangerous sinks into Quickfix, jump through hits with `]q`/`[q`, tag real findings with `VULN:` / `AUDIT:` / `SINK:`, and review all tagged spots via `<leader>st`.
 
 ### Case 6 — Fast Directory Refactors & Safe Rollback
 1. Press `-` to open the current directory in `oil.nvim`, rename/create files like text lines, and save with `:w`.
@@ -294,7 +301,7 @@ Implemented in pure Neovim Lua in [`lua/security/commands.lua`](lua/security/com
 | **LSP & Diagnostics** | `gd`, `gr`, `K`, `<leader>ca`, `<leader>cr`, `<leader>xx` | Definitions, refs, hover, actions, rename, Trouble |
 | **Debug & Tasks** | `<leader>db`, `<leader>dc`, `<leader>dO`, `<leader>di`, `<leader>du`, `<leader>ow` | Breakpoints, continue, step, DAP UI, Overseer |
 | **Git & Diff** | `<leader>gg`, `<leader>gv`, `<leader>gH` | LazyGit, Diffview, file commit history |
-| **Security & HTTP** | `<leader>Sx`, `<leader>Sh`, `<leader>Sj`, `<leader>Se`, `<leader>Sd`, `<leader>Sa`, `<leader>Rs` | Hex, Hash, JWT, Base64, ASan build, HTTP run |
+| **Security & HTTP** | `<leader>Sx`, `<leader>Sh`, `<leader>Sn`, `<leader>Si`, `<leader>Ss`, `<leader>Sg`, `<leader>Sj`, `<leader>Se`/`d`, `<leader>Su`/`U`, `<leader>Sa`, `<leader>st`, `<leader>Rs` | Hex, Hash, Entropy, BinInfo, Strings, Sink scan, JWT, Base64, URL codec, ASan build, Audit tags, HTTP run |
 | **History** | `<leader>U` | Undotree |
 
 ### 9.2 Verification & Troubleshooting

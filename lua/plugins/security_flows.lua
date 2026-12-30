@@ -59,4 +59,18 @@ return {
       enhanced_diff_hl = true,
     },
   },
+
+  -- 4. Security Audit Comment Tags (extends LazyVim's built-in todo-comments.nvim)
+  -- Mark findings inline with `VULN:`, `AUDIT:`, `SINK:`, or `POC:` and jump via <leader>st
+  {
+    "folke/todo-comments.nvim",
+    opts = {
+      keywords = {
+        VULN = { icon = " ", color = "error", alt = { "CVE", "EXPLOIT" } },
+        AUDIT = { icon = " ", color = "warning", alt = { "CHECK", "REVIEW" } },
+        SINK = { icon = " ", color = "warning" },
+        POC = { icon = " ", color = "info" },
+      },
+    },
+  },
 }
