@@ -1,0 +1,8 @@
+# Neovim / LazyVim runtime artifacts
+lazy-lock.json.bak
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+.luarc.json
