@@ -12,6 +12,11 @@ map("n", "N", "Nzzzv", { desc = "Prev search match (centered)" })
 -- Keep clipboard intact when pasting over a visual selection
 map("x", "<leader>p", [["_dP]], { desc = "Paste without overwriting register" })
 
+-- Select all & copy to system clipboard (familiar Ctrl+A / Ctrl+C ergonomics)
+map("n", "<C-a>", "ggVG", { desc = "Select all" })
+map("x", "<C-c>", '"+y', { desc = "Copy selection to system clipboard" })
+map("n", "<leader>ya", "<cmd>%y+<CR>", { desc = "Copy entire file to system clipboard" })
+
 -- Quick save & clear search highlight
 map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
 

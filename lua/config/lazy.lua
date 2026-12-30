@@ -50,6 +50,9 @@ require("lazy").setup({
     enabled = true,
     notify = false, -- check silently without noisy startup popups
   },
+  rocks = {
+    enabled = false, -- no plugins in this config require luarocks/hererocks
+  },
   performance = {
     rtp = {
       disabled_plugins = {
