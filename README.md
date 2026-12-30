@@ -97,7 +97,8 @@ The configuration is split cleanly by responsibility so you can read, audit, or 
     │   ├── navigation.lua          # oil.nvim, harpoon2, undotree
     │   ├── languages.lua           # Treesitter parsers, Mason binaries, clangd, conform.nvim
     │   ├── debug_and_tasks.lua     # nvim-dap (codelldb/debugpy) & overseer.nvim
-    │   └── security_flows.lua      # hex.nvim, kulala.nvim, diffview.nvim
+    │   ├── security_flows.lua      # hex.nvim, kulala.nvim, diffview.nvim
+    │   └── ai_antigravity.lua      # Antigravity AI Chat & inline coding (codecompanion.nvim + Gemini API)
     └── security/
         └── commands.lua            # Pure-Lua commands (:SecHash, :SecJwtDecode, :SecBase64*, :SecBuildAsan)
 ```
@@ -265,6 +266,14 @@ Implemented in pure Neovim Lua in [`lua/security/commands.lua`](lua/security/com
 ### 7.4 Inline Security Audit Tags (`todo-comments.nvim`)
 Extends LazyVim's built-in `todo-comments.nvim` with dedicated audit markers: **`VULN:`** (`CVE`, `EXPLOIT`), **`AUDIT:`** (`CHECK`, `REVIEW`), **`SINK:`**, and **`POC:`**. Mark suspicious lines while auditing a codebase and list all findings across the repo with `<leader>st`.
 
+### 7.5 In-Editor Antigravity AI Chat (`lua/plugins/ai_antigravity.lua`)
+Powered by **`olimorris/codecompanion.nvim`** using the Gemini API (`gemini-3-flash-preview`) with streaming Markdown rendering:
+- `<leader>ac` — Toggle the **Antigravity AI Chat** vertical split beside your code.
+- `<leader>aa` — Open the **Antigravity Action Palette** (explain code, fix diagnostics, review security).
+- `<leader>ai` — Run an inline AI prompt directly on a buffer or visual selection.
+- `<leader>aA` (Visual) — Send highlighted code directly into the active Antigravity chat buffer.
+- **Setup:** Export `GEMINI_API_KEY` (or `ANTIGRAVITY_API_KEY`) in `~/.zshrc`.
+
 ---
 
 ## 8. Basic Cases & End-to-End Workflows
@@ -313,6 +322,7 @@ Extends LazyVim's built-in `todo-comments.nvim` with dedicated audit markers: **
 | **Debug & Tasks** | `<leader>db`, `<leader>dc`, `<leader>dO`, `<leader>di`, `<leader>du`, `<leader>ow` | Breakpoints, continue, step, DAP UI, Overseer |
 | **Git & Diff** | `<leader>gg`, `<leader>gv`, `<leader>gH` | LazyGit, Diffview, file commit history |
 | **Security & HTTP** | `<leader>Sx`, `<leader>Sh`, `<leader>Sn`, `<leader>Si`, `<leader>Ss`, `<leader>Sg`, `<leader>Sj`, `<leader>Se`/`d`, `<leader>Su`/`U`, `<leader>Sa`, `<leader>st`, `<leader>Rs` | Hex, Hash, Entropy, BinInfo, Strings, Sink scan, JWT, Base64, URL codec, ASan build, Audit tags, HTTP run |
+| **Antigravity AI** | `<leader>ac`, `<leader>aa`, `<leader>ai`, `<leader>aA` | Toggle AI Chat, Action Palette, Inline Edit, Add selection to Chat |
 | **History** | `<leader>U` | Undotree |
 
 ### 9.2 Verification & Troubleshooting

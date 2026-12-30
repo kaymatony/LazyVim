@@ -31,7 +31,7 @@ jobs:
         env:
           ANTIGRAVITY_API_KEY: ${{ secrets.ANTIGRAVITY_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          ANTIGRAVITY_MODEL: gemini-2.5-flash
+          ANTIGRAVITY_MODEL: gemini-3-flash-preview
         run: python scripts/antigravity_readme_bot.py
 
       - name: Create branch and open Pull Request if README changed

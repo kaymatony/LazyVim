@@ -76,6 +76,7 @@ return {
         { "<leader>S", group = "security" },
         { "<leader>R", group = "rest / http" },
         { "<leader>h", group = "harpoon" },
+        { "<leader>a", group = "ai / antigravity" },
       },
     },
   },
