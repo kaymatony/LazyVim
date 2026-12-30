@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 README_PATH = ROOT / "README.md"
-MODEL = os.environ.get("ANTIGRAVITY_MODEL", "gemini-2.5-flash")
+MODEL = os.environ.get("ANTIGRAVITY_MODEL", "gemini-3-flash-preview")
 API_KEY = (
     os.environ.get("ANTIGRAVITY_API_KEY", "").strip()
     or os.environ.get("GEMINI_API_KEY", "").strip()
